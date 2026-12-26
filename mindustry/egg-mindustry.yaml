@@ -1,0 +1,113 @@
+_comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
+meta:
+  version: PLCN_v3
+  update_url: 'https://raw.githubusercontent.com/pelican-eggs/games-standalone/refs/heads/main/mindustry/egg-mindustry.yaml'
+exported_at: '2026-12-26T20:00:17+00:00'
+name: Mindustry
+author: sir3lit@gmail.com
+uuid: d7187af4-57c2-4771-b220-6b6276a6c88f
+description: |-
+  Mindustry is a hybrid tower-defense sandbox factory game. Create elaborate supply chains of conveyor
+  belts to feed ammo into your turrets, produce materials to use for building, and defend your
+  structures from waves of enemies.
+icon: null
+tags: {  }
+features: null
+docker_images:
+  'Java 25': 'ghcr.io/pelican-eggs/yolks:java_25'
+  'Java 21': 'ghcr.io/pelican-eggs/yolks:java_21'
+  'Java 17': 'ghcr.io/pelican-eggs/yolks:java_17'
+file_denylist: {  }
+startup_commands:
+  Default: 'java -Xms128M -Xmx{{SERVER_MEMORY}}M -jar server-release.jar config port {{SERVER_PORT}},config name {{SERVER_NAME}},host {{MAPNAME}}'
+config:
+  files: {  }
+  startup:
+    done: 'Server loaded. '
+  logs: {  }
+  stop: exit
+scripts:
+  installation:
+    script: |-
+      #!/bin/bash
+
+      GITHUB_PACKAGE=Anuken/Mindustry
+      MATCH=server-release.jar
+
+      cd /mnt/server
+
+      if [ -z ${DOWNLOAD_LINK} ]; then
+          if [ -z "${GITHUB_USER}" ] && [ -z "${GITHUB_OAUTH_TOKEN}" ] ; then
+              echo -e "using anon api call"
+          else
+              echo -e "user and oauth token set"
+              alias curl='curl -u ${GITHUB_USER}:${GITHUB_OAUTH_TOKEN} '
+          fi
+
+          ## get release info and download links
+          LATEST_JSON=$(curl --silent "https://api.github.com/repos/${GITHUB_PACKAGE}/releases/latest")
+          RELEASES=$(curl --silent "https://api.github.com/repos/${GITHUB_PACKAGE}/releases")
+
+          if [ -z "${VERSION}" ] || [ "${VERSION}" == "latest" ]; then
+              DOWNLOAD_LINK=$(echo ${LATEST_JSON} | jq -r '.assets | .[].browser_download_url' | grep -i ${MATCH})
+          else
+              VERSION_CHECK=$(echo ${RELEASES} | jq -r --arg VERSION "${VERSION}" '.[] | select(.tag_name==$VERSION) | .tag_name')
+              if [ "${VERSION}" == "${VERSION_CHECK}" ]; then
+                  DOWNLOAD_LINK=$(echo ${RELEASES} | jq -r --arg VERSION "${VERSION}" '.[] | select(.tag_name==$VERSION) | .assets[].browser_download_url' | grep -i ${MATCH})
+              else
+                  echo -e "defaulting to latest release"
+                  DOWNLOAD_LINK=$(echo ${LATEST_JSON} | jq .assets | jq -r .[].browser_download_url)
+              fi
+          fi
+      else
+          echo -e "Checking supplied download link"
+          if curl --output /dev/null --silent --head --fail ${DOWNLOAD_LINK}; then
+              echo -e "link is valid. setting download link to ${DOWNLOAD_LINK}"
+          else
+              echo -e "link is invalid closing out"
+              exit 2
+          fi
+      fi
+
+      echo -e "running: wget ${DOWNLOAD_LINK}"
+      wget ${DOWNLOAD_LINK}
+
+      ## install end
+      echo "-----------------------------------------"
+      echo "Installation completed..."
+      echo "-----------------------------------------"
+    container: 'ghcr.io/parkervcp/installers:debian'
+    entrypoint: bash
+variables:
+  -
+    name: 'Map Name'
+    description: "Default Maps Available: Ancient Caldera, Fork, Fortress, Glacier, Islands, Labyrinth, Maze,\nShattered, Tendrils, Triad, Veins, Wasteland.\r\n\r\n(Default: Tendrils)"
+    env_variable: MAPNAME
+    default_value: Tendrils
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+    sort: null
+  -
+    name: 'Server Name'
+    description: 'The server name that shows up in the server list'
+    env_variable: SERVER_NAME
+    default_value: 'My Mindustry Server'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+    sort: null
+  -
+    name: Version
+    description: "The version to download. Example \"v96\" NOT \"4.0v96\" (default is latest)\r\n\r\nThis would also be the github tag for the release"
+    env_variable: VERSION
+    default_value: latest
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+    sort: null
