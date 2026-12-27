@@ -4,19 +4,18 @@
         "version": "PTDL_v2",
         "update_url": null
     },
-    "exported_at": "2026-12-26T20:00:17+00:00",
+    "exported_at": "2026-12-27T09:28:57+00:00",
     "name": "Mindustry",
     "author": "sir3lit@gmail.com",
     "description": "Mindustry is a hybrid tower-defense sandbox factory game. Create elaborate supply chains of conveyor belts to feed ammo into your turrets, produce materials to use for building, and defend your structures from waves of enemies.",
-    "features": null,
+    "features": [],
     "docker_images": {
-        "Java 25": "ghcr.io/pelican-eggs/yolks:java_25",
-        "Java 21": "ghcr.io/pelican-eggs/yolks:java_21",
-        "Java 17": "ghcr.io/pelican-eggs/yolks:java_17"
+        "Java 25": "ghcr.io\/pelican-eggs\/yolks:java_25",
+        "Java 21": "ghcr.io\/pelican-eggs\/yolks:java_21",
+        "Java 17": "ghcr.io\/pelican-eggs\/yolks:java_17"
     },
     "file_denylist": [],
     "startup": "java -Xms128M -Xmx{{SERVER_MEMORY}}M -jar server-release.jar config port {{SERVER_PORT}},config name {{SERVER_NAME}},host {{MAPNAME}}",
-    "icon": null,
     "config": {
         "files": "{}",
         "startup": "{\n    \"done\": \"Server loaded. \"\n}",
@@ -25,15 +24,15 @@
     },
     "scripts": {
         "installation": {
-            "script": "#!/bin/bash\r\n\r\nGITHUB_PACKAGE=Anuken/Mindustry\r\nMATCH=server-release.jar\r\n\r\ncd /mnt/server\r\n\r\nif [ -z ${DOWNLOAD_LINK} ]; then\r\n    if [ -z \"${GITHUB_USER}\" ] && [ -z \"${GITHUB_OAUTH_TOKEN}\" ] ; then\r\n        echo -e \"using anon api call\"\r\n    else\r\n        echo -e \"user and oauth token set\"\r\n        alias curl='curl -u ${GITHUB_USER}:${GITHUB_OAUTH_TOKEN} '\r\n    fi\r\n\r\n    ## get release info and download links\r\n    LATEST_JSON=$(curl --silent \"https://api.github.com/repos/${GITHUB_PACKAGE}/releases/latest\")\r\n    RELEASES=$(curl --silent \"https://api.github.com/repos/${GITHUB_PACKAGE}/releases\")\r\n\r\n    if [ -z \"${VERSION}\" ] || [ \"${VERSION}\" == \"latest\" ]; then\r\n        DOWNLOAD_LINK=$(echo ${LATEST_JSON} | jq -r '.assets | .[].browser_download_url' | grep -i ${MATCH})\r\n    else\r\n        VERSION_CHECK=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .tag_name')\r\n        if [ \"${VERSION}\" == \"${VERSION_CHECK}\" ]; then\r\n            DOWNLOAD_LINK=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .assets[].browser_download_url' | grep -i ${MATCH})\r\n        else\r\n            echo -e \"defaulting to latest release\"\r\n            DOWNLOAD_LINK=$(echo ${LATEST_JSON} | jq .assets | jq -r .[].browser_download_url)\r\n        fi\r\n    fi\r\nelse\r\n    echo -e \"Checking supplied download link\"\r\n    if curl --output /dev/null --silent --head --fail ${DOWNLOAD_LINK}; then\r\n        echo -e \"link is valid. setting download link to ${DOWNLOAD_LINK}\"\r\n    else\r\n        echo -e \"link is invalid closing out\"\r\n        exit 2\r\n    fi\r\nfi\r\n\r\necho -e \"running: wget ${DOWNLOAD_LINK}\"\r\nwget ${DOWNLOAD_LINK}\r\n\r\n## install end\r\necho \"-----------------------------------------\"\r\necho \"Installation completed...\"\r\necho \"-----------------------------------------\"",
-            "container": "ghcr.io/parkervcp/installers:debian",
+            "script": "#!\/bin\/bash\n\nGITHUB_PACKAGE=Anuken\/Mindustry\nMATCH=server-release.jar\n\ncd \/mnt\/server\n\nif [ -z ${DOWNLOAD_LINK} ]; then\n    if [ -z \"${GITHUB_USER}\" ] && [ -z \"${GITHUB_OAUTH_TOKEN}\" ] ; then\n        echo -e \"using anon api call\"\n    else\n        echo -e \"user and oauth token set\"\n        alias curl='curl -u ${GITHUB_USER}:${GITHUB_OAUTH_TOKEN} '\n    fi\n\n    ## get release info and download links\n    LATEST_JSON=$(curl --silent \"https:\/\/api.github.com\/repos\/${GITHUB_PACKAGE}\/releases\/latest\")\n    RELEASES=$(curl --silent \"https:\/\/api.github.com\/repos\/${GITHUB_PACKAGE}\/releases\")\n\n    if [ -z \"${VERSION}\" ] || [ \"${VERSION}\" == \"latest\" ]; then\n        DOWNLOAD_LINK=$(echo ${LATEST_JSON} | jq -r '.assets | .[].browser_download_url' | grep -i ${MATCH})\n    else\n        VERSION_CHECK=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .tag_name')\n        if [ \"${VERSION}\" == \"${VERSION_CHECK}\" ]; then\n            DOWNLOAD_LINK=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .assets[].browser_download_url' | grep -i ${MATCH})\n        else\n            echo -e \"defaulting to latest release\"\n            DOWNLOAD_LINK=$(echo ${LATEST_JSON} | jq .assets | jq -r .[].browser_download_url)\n        fi\n    fi\nelse\n    echo -e \"Checking supplied download link\"\n    if curl --output \/dev\/null --silent --head --fail ${DOWNLOAD_LINK}; then\n        echo -e \"link is valid. setting download link to ${DOWNLOAD_LINK}\"\n    else\n        echo -e \"link is invalid closing out\"\n        exit 2\n    fi\nfi\n\necho -e \"running: wget ${DOWNLOAD_LINK}\"\nwget ${DOWNLOAD_LINK}\n\n## install end\necho \"-----------------------------------------\"\necho \"Installation completed...\"\necho \"-----------------------------------------\"",
+            "container": "ghcr.io\/pelican-eggs\/installers:debian",
             "entrypoint": "bash"
         }
     },
     "variables": [
         {
             "name": "Map Name",
-            "description": "Default Maps Available: Ancient Caldera, Fork, Fortress, Glacier, Islands, Labyrinth, Maze, Shattered, Tendrils, Triad, Veins, Wasteland.\r\n\r\n(Default: Tendrils)",
+            "description": "Default Maps Available: Ancient Caldera, Fork, Fortress, Glacier, Islands, Labyrinth, Maze, Shattered, Tendrils, Triad, Veins, Wasteland. (Default: Tendrils)",
             "env_variable": "MAPNAME",
             "default_value": "Tendrils",
             "user_viewable": true,
@@ -53,7 +52,7 @@
         },
         {
             "name": "Version",
-            "description": "The version to download. Example \"v96\" NOT \"4.0v96\" (default is latest)\r\n\r\nThis would also be the github tag for the release",
+            "description": "The version to download. Example \"v96\" NOT \"4.0v96\" (default is latest) This would also be the github tag for the release",
             "env_variable": "VERSION",
             "default_value": "latest",
             "user_viewable": true,
