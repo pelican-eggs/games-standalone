@@ -2,7 +2,7 @@ _comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
 meta:
   version: PLCN_v3
   update_url: 'https://raw.githubusercontent.com/pelican-eggs/games-standalone/refs/heads/main/hytale/egg-hytale.yaml'
-exported_at: '2026-12-28T04:31:00+00:00'
+exported_at: '2026-12-28T04:46:25+00:00'
 name: Hytale
 author: 161775222+JoanFo1456@users.noreply.github.com
 uuid: 6dfb0986-d542-47a4-aea6-c89255926d64
@@ -204,16 +204,6 @@ variables:
     rules:
       - integer
     sort: 10
-  -
-    name: 'Compact Object Headers'
-    description: 'Java 27 enables compact object headers by default. Turn this off to disable them.'
-    env_variable: USE_COMPACT_HEADERS
-    default_value: 1
-    user_viewable: true
-    user_editable: true
-    rules:
-      - boolean
-    sort: 13
   -
     name: 'Disable Sentry'
     description: 'Disable Sentry error reporting and telemetry.'

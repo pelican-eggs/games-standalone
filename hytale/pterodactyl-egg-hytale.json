@@ -149,16 +149,6 @@
             "field_type": "text"
         },
         {
-            "name": "Compact Object Headers",
-            "description": "Java 27 enables compact object headers by default. Turn this off to disable them.",
-            "env_variable": "USE_COMPACT_HEADERS",
-            "default_value": "1",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "boolean",
-            "field_type": "text"
-        },
-        {
             "name": "Allow Self-OP",
             "description": "Allow players to use \/op self to grant themselves operator permissions.",
             "env_variable": "ALLOW_OP",
